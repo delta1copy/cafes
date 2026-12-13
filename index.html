@@ -1133,6 +1133,8 @@ var MENU_DATA = {
   }
   .none{padding:38px 16px;text-align:center;color:var(--muted);line-height:1.7;font-weight:700;
     font-size:.9rem;background:var(--card);border:1.5px solid var(--line);border-radius:20px}
+  .filter-status{scroll-margin-top:132px;margin:0 0 14px;padding:10px 13px;border-radius:14px;background:var(--red-soft);
+    color:var(--red-deep);font-size:.8rem;font-weight:800;line-height:1.45}
 
   @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.55)}100%{transform:scale(1)}}
   .pop{animation:pop .38s var(--spring)}
@@ -1279,7 +1281,6 @@ var MENU_DATA = {
   .foot{display:flex;flex-wrap:wrap;gap:14px 20px;justify-content:space-between;align-items:center;margin-top:22px}
   .foot .script{display:block;font-family:Caveat,cursive;font-weight:700;
     font-size:1.65rem;line-height:1;color:var(--cream)}
-  .credit{display:block;margin-top:6px;font-size:.74rem;font-weight:700;color:var(--cream-dim)}
   .foot-contact{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .foot-contact .icon-btn{margin:0;background:transparent;border-color:rgba(255,244,227,.45);
     color:var(--cream);box-shadow:none}
@@ -1429,6 +1430,7 @@ var MENU_DATA = {
       </div>
     </div>
     <main>
+      <p class="filter-status" id="filterStatus" role="status" hidden></p>
       <div id="menu"></div>
       <div class="none" id="none" hidden></div>
     </main>
@@ -1438,7 +1440,6 @@ var MENU_DATA = {
     <div class="foot">
       <div>
         <span class="script">Tozzle Bite Café</span>
-        <span class="credit">designed by charan</span>
       </div>
       <div class="foot-contact">
         <a class="icon-btn" href="https://www.instagram.com/tozzlebite?evlk=cWhnNHRmemE5dnYx" target="_blank" rel="noopener" aria-label="Tozzle Bite on Instagram"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg></a>
@@ -1647,10 +1648,12 @@ var MENU_DATA = {
           '<div class="buy" id="buy-' + i.id + '">' + buyHTML(i) + '</div></div>' +
         '</article>';
     }).join("");
-    return '<section class="cat" id="' + cat.id + '" data-cat="' + esc(cat.name) + '">' +
-      '<div class="cat-head"><h2>' + esc(cat.name) + '</h2><p>' + cat.items.length + ' items' +
-      (cat.extraCheese ? ' · extra cheese available'
-        : cat.extraChocolate ? ' · extra chocolate available' : '') +
+    var note = cat.extraCheese ? ' · extra cheese available'
+      : cat.extraChocolate ? ' · extra chocolate available' : '';
+    return '<section class="cat" id="' + cat.id + '" data-cat="' + esc(cat.name) +
+      '" data-note="' + esc(note) + '">' +
+      '<div class="cat-head"><h2>' + esc(cat.name) + '</h2><p class="cat-meta">' +
+      cat.items.length + ' items' + note +
       '</p></div><div class="items">' + cards + '</div></section>';
   }).join("");
 
@@ -1700,35 +1703,69 @@ var MENU_DATA = {
   }
 
   /* ---------------- search / diet filter ---------------- */
-  /* One category at a time on the right: the one tapped on the left.
-     Typing in search is the only thing that looks across the menu. */
+  /* All: one category at a time, the one tapped on the left.
+     Veg / Non-veg: the full separate list across the whole menu,
+     grouped by category, so a customer who taps Non-veg sees every
+     non-veg item (not just the category that happened to be open).
+     Tapping a category while Veg/Non-veg is on narrows to that
+     category and keeps the diet filter; tapping Veg/Non-veg again
+     brings the full list back. Search looks across the menu and
+     always respects the diet filter. Categories with no matching
+     items leave the rail while a diet filter is on. */
   var selectedCat = CATS[0].id;
+  var dietAllCats = false;
+  function dietOk(veg, diet){
+    return diet === "all" || (diet === "veg") === veg;
+  }
   function setActiveRail(){
+    var browsing = !dietAllCats && !$("search").value.trim();
     document.querySelectorAll(".pill").forEach(function(p){
-      var on = p.getAttribute("data-goto") === selectedCat;
+      var on = browsing && p.getAttribute("data-goto") === selectedCat;
       p.classList.toggle("active", on);
       p.setAttribute("aria-pressed", on ? "true" : "false");
+      var cat = CATS.filter(function(c){ return c.id === p.getAttribute("data-goto"); })[0];
+      p.hidden = !!cat && !cat.items.some(function(it){
+        return dietOk(it.veg !== false, dietValue); });
     });
+    requestAnimationFrame(syncRailHint);
   }
   function applyFilter(){
     var q = $("search").value.trim().toLowerCase(), diet = dietValue, shown = 0;
     document.querySelectorAll("section.cat").forEach(function(sec){
-      var inScope = q ? true : sec.id === selectedCat, visible = 0;
+      var inScope = (q || dietAllCats) ? true : sec.id === selectedCat, visible = 0;
       sec.querySelectorAll(".item").forEach(function(card){
         var ok = inScope &&
                  (!q || card.getAttribute("data-search").indexOf(q) > -1) &&
-                 (diet === "all" || (diet === "veg") === (card.getAttribute("data-veg") === "true"));
+                 dietOk(card.getAttribute("data-veg") === "true", diet);
         card.hidden = !ok;
-        if (ok) visible++;
+        if (ok){ visible++; card.classList.add("in"); }
       });
       sec.hidden = !visible; shown += visible;
+      var meta = sec.querySelector(".cat-meta");
+      if (meta) meta.textContent = visible + (visible === 1 ? " item" : " items") +
+        (diet === "all" ? "" : diet === "veg" ? " · veg only" : " · non-veg only") +
+        (sec.getAttribute("data-note") || "");
     });
     var none = $("none");
     none.hidden = shown > 0;
     if (!shown) none.innerHTML = q
       ? "Nothing on the menu matches that.<br>Try another word, or clear the search."
-      : "No " + (diet === "veg" ? "veg" : "non-veg") + " items in this category.<br>Tap All, or pick another category on the left.";
+      : "No " + (diet === "veg" ? "veg" : "non-veg") + " items in this category.<br>Tap " +
+        (diet === "veg" ? "Veg" : "Non-veg") + " again for the full list, or pick another category.";
+    var status = $("filterStatus"), label = diet === "veg" ? "veg" : "non-veg";
+    status.hidden = diet === "all" && !q;
+    if (!status.hidden){
+      status.textContent = q
+        ? shown + (shown === 1 ? " item" : " items") + " found" +
+            (diet === "all" ? "" : " · " + label + " only")
+        : dietAllCats
+          ? shown + " " + label + " items — the full " + label +
+              " list. Tap a category on the left to narrow it."
+          : shown + " " + label + (shown === 1 ? " item" : " items") + " in this category · tap " +
+              (diet === "veg" ? "Veg" : "Non-veg") + " again for the full list.";
+    }
     setActiveRail();
+    return shown;
   }
   applyFilter();
   function syncDiet(){
@@ -1740,7 +1777,12 @@ var MENU_DATA = {
   $("dietChips").addEventListener("click", function(ev){
     var b = ev.target.closest ? ev.target.closest("[data-diet]") : null;
     if (!b) return;
-    dietValue = b.getAttribute("data-diet"); syncDiet(); applyFilter();
+    dietValue = b.getAttribute("data-diet");
+    dietAllCats = dietValue !== "all";
+    syncDiet(); applyFilter();
+    var first = !$("filterStatus").hidden ? $("filterStatus")
+      : document.querySelector("section.cat:not([hidden])");
+    if (first) first.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
   });
 
   /* ---------------- cart ---------------- */
@@ -1902,9 +1944,9 @@ var MENU_DATA = {
   document.addEventListener("click", function(ev){
     var goto = ev.target.closest ? ev.target.closest("[data-goto]") : null;
     if (goto){
-      /* left tap, right shows only that category */
+      /* left tap, right shows only that category — Veg/Non-veg stays on */
       selectedCat = goto.getAttribute("data-goto");
-      $("search").value = ""; dietValue = "all"; syncDiet(); applyFilter();
+      $("search").value = ""; dietAllCats = false; applyFilter();
       var sec = $(selectedCat);
       if (sec){
         sec.classList.remove("cat-in"); void sec.offsetWidth; sec.classList.add("cat-in");
