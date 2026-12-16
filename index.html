@@ -1471,12 +1471,17 @@ var MENU_DATA = {
 
   <div class="seg" id="orderType" role="group" aria-label="Order type">
     <button type="button" data-type="Dine-in" aria-pressed="true">Dine-in</button>
-    <button type="button" data-type="Takeaway" aria-pressed="false">Takeaway</button>
-    <button type="button" data-type="Delivery" aria-pressed="false" disabled aria-disabled="true">Delivery<span class="soon">Coming Soon</span></button>
+    <button type="button" data-type="Takeaway" aria-pressed="false">Pickup</button>
+    <button type="button" data-type="Delivery" aria-pressed="false">Delivery</button>
   </div>
 
   <label for="fName">Your name</label>
   <input class="field" id="fName" type="text" autocomplete="name" placeholder="e.g. Rahul">
+
+  <div id="phoneWrap" hidden>
+    <label for="fPhone">Phone number</label>
+    <input class="field" id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 98765 43210">
+  </div>
 
 
   <label for="fWhere" id="whereLabel">Table number</label>
@@ -1833,7 +1838,7 @@ var MENU_DATA = {
   }
 
   function fields(){
-    return { name: $("fName").value.trim(),
+    return { name: $("fName").value.trim(), phone: $("fPhone").value.trim(),
              where: $("fWhere").value.trim(), note: $("fNote").value.trim() };
   }
   function whereWord(){
@@ -1855,6 +1860,7 @@ var MENU_DATA = {
     lines.push("");
     lines.push("*Order type:* " + orderType);
     if (f.name)  lines.push("*Name:* " + f.name);
+    if (orderType === "Delivery" && f.phone) lines.push("*Phone:* " + f.phone);
     if (f.where) lines.push("*" + whereWord() + ":* " + f.where);
     if (f.note)  lines.push("*Note:* " + f.note);
     lines.push(""); lines.push("Please confirm my order. Thank you!");
@@ -1904,7 +1910,7 @@ var MENU_DATA = {
   }
   function showErr(msg, field){
     var e = $("err"); e.textContent = msg; e.className = "err" + (msg ? " show" : "");
-    ["fName","fWhere"].forEach(function(id){ $(id).classList.remove("bad"); });
+    ["fName","fPhone","fWhere"].forEach(function(id){ $(id).classList.remove("bad"); });
     if (field){ $(field).classList.add("bad"); $(field).focus(); }
   }
 
@@ -1934,6 +1940,9 @@ var MENU_DATA = {
     }
     var f = fields();
     if (!f.name){ ev.preventDefault(); showErr("Please add your name so the cafe knows whose order this is.", "fName"); return; }
+    if (orderType === "Delivery" && f.phone.replace(/\D/g, "").length < 10){
+      ev.preventDefault(); showErr("Please add your 10-digit phone number for delivery.", "fPhone"); return;
+    }
     if (orderType === "Delivery" && !f.where){
       ev.preventDefault(); showErr("Please add your delivery address.", "fWhere"); return;
     }
@@ -1980,7 +1989,7 @@ var MENU_DATA = {
     showErr("");
   });
 
-  ["fName","fWhere","fNote"].forEach(function(id){
+  ["fName","fPhone","fWhere","fNote"].forEach(function(id){
     $(id).addEventListener("input", function(){ this.classList.remove("bad"); showErr(""); updateSend(); });
   });
   var WHERE = {
@@ -1995,6 +2004,7 @@ var MENU_DATA = {
     this.querySelectorAll("[data-type]").forEach(function(x){
       x.setAttribute("aria-pressed", x === b ? "true" : "false");
     });
+    $("phoneWrap").hidden = orderType !== "Delivery";
     $("whereLabel").textContent = WHERE[orderType][0];
     $("fWhere").placeholder = WHERE[orderType][1];
     showErr(""); updateSend();
