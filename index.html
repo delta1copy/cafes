@@ -2331,5 +2331,64 @@ $("loyClaim").addEventListener("click",function(){state.stamps=0;save();render()
 render();
 })();
 </script>
+<!-- Tozzle Bite green tear reveal (own effect, session once) -->
+<style>
+#tbTear{position:fixed;inset:0;z-index:9999;background:transparent;overflow:hidden;cursor:pointer;font-family:system-ui,-apple-system,sans-serif}
+#tbTear .tb-dark{position:absolute;inset:0;background:#071007;opacity:0;transition:opacity .35s}
+#tbTear.go .tb-dark{opacity:.92}
+#tbTear .tb-reveal{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#fff;background:radial-gradient(ellipse at 50% 42%,#2e7d1e 0%,#14532d 45%,#052e16 100%);clip-path:polygon(58% 0,60% 0,44% 100%,42% 100%);transition:clip-path 1.15s cubic-bezier(.7,0,.2,1)}
+#tbTear.go .tb-reveal{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+#tbTear .tb-food{font-size:92px;line-height:1;filter:drop-shadow(0 18px 34px rgba(0,0,0,.55));transform:scale(.6) rotate(-8deg);opacity:0;transition:all .8s .45s cubic-bezier(.2,1.6,.4,1)}
+#tbTear.go .tb-food{transform:scale(1) rotate(0);opacity:1}
+#tbTear .tb-name{font-size:clamp(38px,11vw,64px);font-weight:900;letter-spacing:2px;text-shadow:0 4px 24px rgba(0,0,0,.6);opacity:0;transform:translateY(18px);transition:all .6s .7s}
+#tbTear.go .tb-name{opacity:1;transform:none}
+#tbTear .tb-tag{font-size:16px;letter-spacing:3px;color:#bbf7d0;opacity:0;transition:opacity .6s 1s}
+#tbTear.go .tb-tag{opacity:1}
+#tbTear svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tbTear .tb-crack{fill:none;stroke:#4ade80;stroke-width:5;stroke-linejoin:round;filter:drop-shadow(0 0 10px #22ff66) drop-shadow(0 0 26px #16a34a);stroke-dasharray:1400;stroke-dashoffset:1400}
+#tbTear.go .tb-crack{animation:tbDraw .85s ease-out forwards}
+#tbTear .tb-crack2{stroke-width:2.5;opacity:.85;animation-delay:.15s!important}
+#tbTear .tb-crack3{stroke-width:2;opacity:.7;animation-delay:.3s!important}
+@keyframes tbDraw{to{stroke-dashoffset:0}}
+#tbTear .tb-flash{position:absolute;inset:0;background:#dcfce7;opacity:0;pointer-events:none}
+#tbTear.go .tb-flash{animation:tbFlash .5s .55s ease-out}
+@keyframes tbFlash{0%{opacity:0}35%{opacity:.55}100%{opacity:0}}
+#tbTear .tb-skip{position:absolute;top:calc(env(safe-area-inset-top,0px) + 16px);right:16px;z-index:2;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700}
+#tbTear .tb-hint{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);left:0;right:0;text-align:center;color:#d1fae5;font-size:13px;letter-spacing:2px;opacity:0;transition:opacity .5s 1.4s}
+#tbTear.go .tb-hint{opacity:.9}
+#tbTear.out{opacity:0;transition:opacity .45s;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#tbTear{display:none}}
+</style>
+<div id="tbTear" role="button" aria-label="Skip intro">
+  <div class="tb-dark"></div>
+  <div class="tb-reveal">
+    <div class="tb-food">🍔</div>
+    <div class="tb-name">TOZZLE BITE</div>
+    <div class="tb-tag">BITE · SIP · SMILE · REPEAT</div>
+  </div>
+  <svg viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true">
+    <polyline class="tb-crack" points="235,0 215,90 245,170 205,260 232,350 190,450 215,545 175,640 200,720 185,800"/>
+    <polyline class="tb-crack tb-crack2" points="245,170 310,215 360,205 400,245"/>
+    <polyline class="tb-crack tb-crack3" points="205,260 140,300 90,290 40,330"/>
+    <polyline class="tb-crack tb-crack2" points="190,450 265,490 330,480 400,525"/>
+    <polyline class="tb-crack tb-crack3" points="215,545 150,585 95,575 30,615"/>
+  </svg>
+  <div class="tb-flash"></div>
+  <button class="tb-skip" type="button">Skip ✕</button>
+  <div class="tb-hint">TAP TO SEE MENU</div>
+</div>
+<script>
+(function(){
+  var el=document.getElementById("tbTear"); if(!el) return;
+  try{ if(sessionStorage.getItem("tbTearSeen")){ el.remove(); return; } sessionStorage.setItem("tbTearSeen","1"); }catch(e){}
+  if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches){ el.remove(); return; }
+  document.documentElement.style.overflow="hidden";
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add("go"); }); });
+  var done=false;
+  function close(){ if(done) return; done=true; el.classList.add("out"); document.documentElement.style.overflow=""; setTimeout(function(){ el.remove(); },500); }
+  el.addEventListener("click",close);
+  setTimeout(close,3000);
+})();
+</script>
 </body>
 </html>
