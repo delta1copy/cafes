@@ -2333,45 +2333,73 @@ render();
 </script>
 <!-- Tozzle Bite green tear reveal (own effect, session once) -->
 <style>
-#tbTear{position:fixed;inset:0;z-index:9999;background:transparent;overflow:hidden;cursor:pointer;font-family:system-ui,-apple-system,sans-serif}
-#tbTear .tb-dark{position:absolute;inset:0;background:#071007;opacity:0;transition:opacity .35s}
-#tbTear.go .tb-dark{opacity:.92}
-#tbTear .tb-reveal{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#fff;background:radial-gradient(ellipse at 50% 42%,#2e7d1e 0%,#14532d 45%,#052e16 100%);clip-path:polygon(58% 0,60% 0,44% 100%,42% 100%);transition:clip-path 1.15s cubic-bezier(.7,0,.2,1)}
+#tbTear{position:fixed;inset:0;z-index:9999;background:#020402;overflow:hidden;cursor:pointer;font-family:system-ui,-apple-system,sans-serif}
+#tbTear .tb-reveal{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;background:radial-gradient(ellipse at 50% 40%,#3f9e2c 0%,#14532d 48%,#03170a 100%);clip-path:polygon(51% 0,53% 0,47% 100%,45% 100%);transition:clip-path 1s .95s cubic-bezier(.75,0,.2,1)}
 #tbTear.go .tb-reveal{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
-#tbTear .tb-food{font-size:92px;line-height:1;filter:drop-shadow(0 18px 34px rgba(0,0,0,.55));transform:scale(.6) rotate(-8deg);opacity:0;transition:all .8s .45s cubic-bezier(.2,1.6,.4,1)}
-#tbTear.go .tb-food{transform:scale(1) rotate(0);opacity:1}
-#tbTear .tb-name{font-size:clamp(38px,11vw,64px);font-weight:900;letter-spacing:2px;text-shadow:0 4px 24px rgba(0,0,0,.6);opacity:0;transform:translateY(18px);transition:all .6s .7s}
+#tbTear .tb-char{width:min(62vw,300px);opacity:0;transform:scale(.72) translateY(26px);filter:drop-shadow(0 24px 44px rgba(0,0,0,.7)) drop-shadow(0 0 34px rgba(74,222,128,.45));transition:opacity .7s 1.25s,transform 1.6s 1.25s cubic-bezier(.16,.8,.24,1)}
+#tbTear.go .tb-char{opacity:1;transform:scale(1.04) translateY(0)}
+#tbTear .tb-eyes{animation:tbEye 1.4s 1.7s ease-in-out infinite alternate}
+@keyframes tbEye{from{opacity:.65}to{opacity:1}}
+#tbTear .tb-name{font-size:clamp(38px,11vw,64px);font-weight:900;letter-spacing:2px;margin-top:6px;text-shadow:0 4px 24px rgba(0,0,0,.65),0 0 26px rgba(74,222,128,.5);opacity:0;transform:translateY(20px) scale(.94);transition:all .65s 2.15s cubic-bezier(.2,1.4,.4,1)}
 #tbTear.go .tb-name{opacity:1;transform:none}
-#tbTear .tb-tag{font-size:16px;letter-spacing:3px;color:#bbf7d0;opacity:0;transition:opacity .6s 1s}
+#tbTear .tb-tag{font-size:15px;letter-spacing:3px;color:#bbf7d0;opacity:0;transition:opacity .6s 2.45s}
 #tbTear.go .tb-tag{opacity:1}
-#tbTear svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#tbTear .tb-crack{fill:none;stroke:#4ade80;stroke-width:5;stroke-linejoin:round;filter:drop-shadow(0 0 10px #22ff66) drop-shadow(0 0 26px #16a34a);stroke-dasharray:1400;stroke-dashoffset:1400}
-#tbTear.go .tb-crack{animation:tbDraw .85s ease-out forwards}
-#tbTear .tb-crack2{stroke-width:2.5;opacity:.85;animation-delay:.15s!important}
-#tbTear .tb-crack3{stroke-width:2;opacity:.7;animation-delay:.3s!important}
+#tbTear>svg.tb-cracks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#tbTear .tb-crack{fill:none;stroke:#86efac;stroke-width:5;stroke-linejoin:round;filter:drop-shadow(0 0 10px #22ff66) drop-shadow(0 0 28px #16a34a);stroke-dasharray:1500;stroke-dashoffset:1500}
+#tbTear.go .tb-crack{animation:tbDraw .75s .35s ease-out forwards,tbCrackFade .6s 2s ease forwards}
+@keyframes tbCrackFade{to{opacity:0}}
+#tbTear .tb-crack2{stroke-width:2.5;opacity:.9}
+#tbTear.go .tb-crack2{animation-delay:.62s}
+#tbTear .tb-crack3{stroke-width:2;opacity:.75}
+#tbTear.go .tb-crack3{animation-delay:.8s}
 @keyframes tbDraw{to{stroke-dashoffset:0}}
-#tbTear .tb-flash{position:absolute;inset:0;background:#dcfce7;opacity:0;pointer-events:none}
-#tbTear.go .tb-flash{animation:tbFlash .5s .55s ease-out}
-@keyframes tbFlash{0%{opacity:0}35%{opacity:.55}100%{opacity:0}}
-#tbTear .tb-skip{position:absolute;top:calc(env(safe-area-inset-top,0px) + 16px);right:16px;z-index:2;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700}
-#tbTear .tb-hint{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);left:0;right:0;text-align:center;color:#d1fae5;font-size:13px;letter-spacing:2px;opacity:0;transition:opacity .5s 1.4s}
+#tbTear .tb-flash{position:absolute;inset:0;background:#dcfce7;opacity:0;pointer-events:none;z-index:4}
+#tbTear.go .tb-flash{animation:tbFlash .55s 1.65s ease-out}
+@keyframes tbFlash{0%{opacity:0}35%{opacity:.6}100%{opacity:0}}
+#tbTear .tb-skip{position:absolute;top:calc(env(safe-area-inset-top,0px) + 16px);right:16px;z-index:5;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700}
+#tbTear .tb-hint{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);left:0;right:0;text-align:center;color:#d1fae5;font-size:13px;letter-spacing:2px;opacity:0;transition:opacity .5s 2.6s;z-index:5}
 #tbTear.go .tb-hint{opacity:.9}
 #tbTear.out{opacity:0;transition:opacity .45s;pointer-events:none}
 @media (prefers-reduced-motion:reduce){#tbTear{display:none}}
 </style>
 <div id="tbTear" role="button" aria-label="Skip intro">
-  <div class="tb-dark"></div>
   <div class="tb-reveal">
-    <div class="tb-food">🍔</div>
+    <svg class="tb-char" viewBox="0 0 300 340" aria-hidden="true">
+      <defs>
+        <linearGradient id="tbHood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7a3d"/><stop offset=".55" stop-color="#14532d"/><stop offset="1" stop-color="#052e16"/></linearGradient>
+        <linearGradient id="tbMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5e7eb"/><stop offset=".35" stop-color="#9ca3af"/><stop offset=".62" stop-color="#4b5563"/><stop offset="1" stop-color="#d1d5db"/></linearGradient>
+        <radialGradient id="tbGlow" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#4ade80" stop-opacity=".55"/><stop offset="1" stop-color="#4ade80" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="150" cy="160" r="145" fill="url(#tbGlow)"/>
+      <path d="M150 18 C86 18 52 74 48 142 L34 330 L92 330 L98 218 C108 252 128 272 150 272 C172 272 192 252 202 218 L208 330 L266 330 L252 142 C248 74 214 18 150 18 Z" fill="url(#tbHood)"/>
+      <path d="M150 44 C104 44 80 86 78 140 L86 226 C96 262 122 286 150 286 C178 286 204 262 214 226 L222 140 C220 86 196 44 150 44 Z" fill="#0a1f10"/>
+      <path d="M150 66 C116 66 98 96 97 138 L102 208 C108 240 128 260 150 260 C172 260 192 240 198 208 L203 138 C202 96 184 66 150 66 Z" fill="url(#tbMetal)"/>
+      <path d="M97 132 L150 112 L203 132 L200 104 C184 78 116 78 100 104 Z" fill="#374151" opacity=".55"/>
+      <path d="M150 112 L150 258" stroke="#374151" stroke-width="3" opacity=".6"/>
+      <path d="M104 176 L196 176 M108 208 L192 208" stroke="#374151" stroke-width="3" opacity=".45"/>
+      <g class="tb-eyes">
+        <ellipse cx="124" cy="146" rx="17" ry="8" fill="#052e16"/>
+        <ellipse cx="176" cy="146" rx="17" ry="8" fill="#052e16"/>
+        <circle cx="124" cy="146" r="5.5" fill="#4ade80"/>
+        <circle cx="176" cy="146" r="5.5" fill="#4ade80"/>
+      </g>
+      <path d="M150 158 L140 190 L160 190 Z" fill="#4b5563"/>
+      <path d="M122 224 L136 224 L136 242 L122 242 Z M143 224 L157 224 L157 244 L143 244 Z M164 224 L178 224 L178 242 L164 242 Z" fill="#1f2937"/>
+      <circle cx="150" cy="306" r="17" fill="#14532d" stroke="#4ade80" stroke-width="3"/>
+      <text x="150" y="314" text-anchor="middle" font-size="19">🍔</text>
+    </svg>
     <div class="tb-name">TOZZLE BITE</div>
     <div class="tb-tag">BITE · SIP · SMILE · REPEAT</div>
   </div>
-  <svg viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true">
-    <polyline class="tb-crack" points="235,0 215,90 245,170 205,260 232,350 190,450 215,545 175,640 200,720 185,800"/>
-    <polyline class="tb-crack tb-crack2" points="245,170 310,215 360,205 400,245"/>
-    <polyline class="tb-crack tb-crack3" points="205,260 140,300 90,290 40,330"/>
-    <polyline class="tb-crack tb-crack2" points="190,450 265,490 330,480 400,525"/>
-    <polyline class="tb-crack tb-crack3" points="215,545 150,585 95,575 30,615"/>
+  <svg class="tb-cracks" viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true">
+    <polyline class="tb-crack" points="205,330 190,390 218,450 185,530 210,620 180,720 195,800"/>
+    <polyline class="tb-crack" points="205,330 225,255 195,180 220,95 200,0"/>
+    <polyline class="tb-crack tb-crack2" points="218,450 300,490 360,475 400,515"/>
+    <polyline class="tb-crack tb-crack2" points="195,180 285,140 350,160 400,120"/>
+    <polyline class="tb-crack tb-crack3" points="190,390 105,430 45,415 0,455"/>
+    <polyline class="tb-crack tb-crack3" points="225,255 140,215 70,235 0,195"/>
+    <polyline class="tb-crack tb-crack3" points="210,620 295,660 355,645 400,685"/>
+    <polyline class="tb-crack tb-crack3" points="185,530 100,565 40,550 0,590"/>
   </svg>
   <div class="tb-flash"></div>
   <button class="tb-skip" type="button">Skip ✕</button>
@@ -2380,14 +2408,14 @@ render();
 <script>
 (function(){
   var el=document.getElementById("tbTear"); if(!el) return;
-  try{ if(sessionStorage.getItem("tbTearSeen")){ el.remove(); return; } sessionStorage.setItem("tbTearSeen","1"); }catch(e){}
+  try{ if(sessionStorage.getItem("tbTearSeen2")){ el.remove(); return; } sessionStorage.setItem("tbTearSeen2","1"); }catch(e){}
   if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches){ el.remove(); return; }
   document.documentElement.style.overflow="hidden";
   requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add("go"); }); });
   var done=false;
   function close(){ if(done) return; done=true; el.classList.add("out"); document.documentElement.style.overflow=""; setTimeout(function(){ el.remove(); },500); }
   el.addEventListener("click",close);
-  setTimeout(close,3000);
+  setTimeout(close,3400);
 })();
 </script>
 </body>
