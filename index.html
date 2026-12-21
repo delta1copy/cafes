@@ -4,6 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
 <link rel="icon" href="data:," />
 <title>Tozzle Bite Café — Order on WhatsApp</title>
 <script>
@@ -1974,8 +1977,13 @@ var MENU_DATA = {
   }
 
   /* Silent order log: same order also goes to the cafe's Google Sheet
-     (Apps Script web app) the moment the WhatsApp button is tapped.
-     Fire-and-forget — never blocks WhatsApp, never shows anything. */
+     (Apps Script web app) when the WhatsApp button is tapped.
+     fetch goes first and WhatsApp opens only once it settles or after
+     a short wait — on iPhone, opening WhatsApp immediately dropped
+     the sendBeacon before it reached the Sheet. sendBeacon stays as
+     the backup if fetch is unavailable or fails, so one order still
+     writes one row. Logging never stops the customer reaching
+     WhatsApp, and nothing about it is shown. */
   var SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbwJhvzxRbDn3JnmMpRXX1ZMZkumtzPzJkzr-oXnirW6gNiPjBrL2Hmdb1cQxWsANcRx/exec";
   function logOrderToSheet(){
     try {
@@ -1996,18 +2004,23 @@ var MENU_DATA = {
         total: totalAmount(),
         address: f.where + (f.note ? (f.where ? " | " : "") + "Note: " + f.note : "")
       });
-      var sent = false;
-      if (navigator.sendBeacon) {
-        try { sent = navigator.sendBeacon(SHEET_ENDPOINT, new Blob([payload], { type: "text/plain" })); }
-        catch (e) { sent = false; }
+      var beacon = function(){
+        try {
+          return !!(navigator.sendBeacon &&
+            navigator.sendBeacon(SHEET_ENDPOINT, new Blob([payload], { type: "text/plain" })));
+        } catch (e) { return false; }
+      };
+      if (window.fetch) {
+        try {
+          return fetch(SHEET_ENDPOINT, {
+            method: "POST", mode: "no-cors", keepalive: true,
+            headers: { "Content-Type": "text/plain" }, body: payload
+          }).catch(function(){ beacon(); });
+        } catch (e) { beacon(); return null; }
       }
-      if (!sent && window.fetch) {
-        fetch(SHEET_ENDPOINT, {
-          method: "POST", mode: "no-cors", keepalive: true,
-          headers: { "Content-Type": "text/plain" }, body: payload
-        }).catch(function(){});
-      }
-    } catch (e) { /* logging must never disturb the order */ }
+      beacon();
+      return null;
+    } catch (e) { return null; /* logging must never disturb the order */ }
   }
 
   function renderCart(){
@@ -2127,16 +2140,44 @@ var MENU_DATA = {
     if (e.key === "Escape" && $("sheet").classList.contains("open")) closeSheet();
   });
 
+  var sendingOrder = false;
   $("send").addEventListener("click", function(ev){
+    ev.preventDefault();
+    if (sendingOrder) return;
     if (!cartItems().length){
-      ev.preventDefault(); showErr("Add at least one item first, then send your order."); return;
+      showErr("Add at least one item first, then send your order."); return;
     }
     var f = fields();
-    if (!f.name){ ev.preventDefault(); showErr("Please add your name so the cafe knows whose order this is.", "fName"); return; }
+    if (!f.name){ showErr("Please add your name so the cafe knows whose order this is.", "fName"); return; }
     if (orderType === "Delivery" && !f.where){
-      ev.preventDefault(); showErr("Please add your delivery address.", "fWhere"); return;
+      showErr("Please add your delivery address.", "fWhere"); return;
     }
-    showErr(""); logOrderToSheet(); $("send").href = whatsappLink();
+    showErr("");
+    sendingOrder = true;
+    $("sendText").textContent = "Opening WhatsApp…";
+    var link = whatsappLink();
+    $("send").href = link;
+    var opened = false;
+    var openWhatsApp = function(){
+      if (opened) return;
+      opened = true;
+      var win = null;
+      try { win = window.open(link, "_blank"); } catch (e) { win = null; }
+      if (win) { try { win.opener = null; } catch (e) {} }
+      else window.location.href = link;
+      setTimeout(function(){
+        sendingOrder = false;
+        $("sendText").textContent = "Send order on WhatsApp";
+      }, 3000);
+    };
+    /* Give the Sheet request a head start while this page is still in
+       front: open WhatsApp when it settles, or after 800ms at most,
+       so a slow network never traps the customer on this page. */
+    var timer = setTimeout(openWhatsApp, 800);
+    var logged = logOrderToSheet();
+    if (logged && logged.then)
+      logged.then(function(){ clearTimeout(timer); openWhatsApp(); },
+                  function(){ clearTimeout(timer); openWhatsApp(); });
   });
 
   /* ---------------- events ---------------- */
