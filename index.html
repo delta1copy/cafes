@@ -1973,6 +1973,43 @@ var MENU_DATA = {
            "?text=" + encodeURIComponent(orderMessage());
   }
 
+  /* Silent order log: same order also goes to the cafe's Google Sheet
+     (Apps Script web app) the moment the WhatsApp button is tapped.
+     Fire-and-forget — never blocks WhatsApp, never shows anything. */
+  var SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbwJhvzxRbDn3JnmMpRXX1ZMZkumtzPzJkzr-oXnirW6gNiPjBrL2Hmdb1cQxWsANcRx/exec";
+  function logOrderToSheet(){
+    try {
+      var f = fields();
+      var items = cartItems().map(function(i){
+        return i.name +
+          (hasCheese(i) ? " (Extra Cheese)" : "") +
+          (hasChocolate(i) ? " (Extra Chocolate)" : "") +
+          " x " + qtyOf(i.id) + " — " + money(qtyOf(i.id) * unit(i));
+      });
+      if (freeFriesEligible())
+        items.push("FREE French Fries x 1 (offer: order above " + money(FREE_ABOVE) + ")");
+      var payload = JSON.stringify({
+        name: f.name,
+        phone: "",
+        type: orderType,
+        items: items.join("; "),
+        total: totalAmount(),
+        address: f.where + (f.note ? (f.where ? " | " : "") + "Note: " + f.note : "")
+      });
+      var sent = false;
+      if (navigator.sendBeacon) {
+        try { sent = navigator.sendBeacon(SHEET_ENDPOINT, new Blob([payload], { type: "text/plain" })); }
+        catch (e) { sent = false; }
+      }
+      if (!sent && window.fetch) {
+        fetch(SHEET_ENDPOINT, {
+          method: "POST", mode: "no-cors", keepalive: true,
+          headers: { "Content-Type": "text/plain" }, body: payload
+        }).catch(function(){});
+      }
+    } catch (e) { /* logging must never disturb the order */ }
+  }
+
   function renderCart(){
     var items = cartItems(), box = $("cart");
     var amount = totalAmount(), eligible = amount > FREE_ABOVE;
@@ -2099,7 +2136,7 @@ var MENU_DATA = {
     if (orderType === "Delivery" && !f.where){
       ev.preventDefault(); showErr("Please add your delivery address.", "fWhere"); return;
     }
-    showErr(""); $("send").href = whatsappLink();
+    showErr(""); logOrderToSheet(); $("send").href = whatsappLink();
   });
 
   /* ---------------- events ---------------- */
