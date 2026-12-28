@@ -2701,7 +2701,7 @@ render();
 </script>
 
 <script>
-fetch('https://amfmljquvxtlcrotfnq.supabase.co/rest/v1/menu_status?cafe_slug=eq.tozzle-bite&out_of_stock=eq.true&select=item_name',{headers:{apikey:'sb_publishable_Wv4MXep9btyZc0qAJJmbDw_QXufOr7w',Authorization:'Bearer sb_publishable_Wv4MXep9btyZc0qAJJmbDw_QXufOr7w'}}).then(r=>r.json()).then(rows=>{
+fetch('https://amfmljquvxxtlcrotfnq.supabase.co/rest/v1/menu_status?cafe_slug=eq.tozzle-bite&out_of_stock=eq.true&select=item_name',{headers:{apikey:'sb_publishable_Wv4MXep9btyZc0qAJJmbDw_QXufOr7w',Authorization:'Bearer sb_publishable_Wv4MXep9btyZc0qAJJmbDw_QXufOr7w'}}).then(r=>r.json()).then(rows=>{
  var out={};(rows||[]).forEach(r=>out[r.item_name.toLowerCase()]=1);
  document.querySelectorAll('h3,h4').forEach(el=>{
   if(out[el.innerText.trim().toLowerCase()]){
