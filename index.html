@@ -2699,5 +2699,17 @@ $("loyClaim").addEventListener("click",function(){state.stamps=0;save();render()
 render();
 })();
 </script>
+
+<script>
+fetch('https://amfmljquvxtlcrotfnq.supabase.co/rest/v1/menu_status?cafe_slug=eq.tozzle-bite&out_of_stock=eq.true&select=item_name',{headers:{apikey:'sb_publishable_Wv4MXep9btyZc0qAJJmbDw_QXufOr7w',Authorization:'Bearer sb_publishable_Wv4MXep9btyZc0qAJJmbDw_QXufOr7w'}}).then(r=>r.json()).then(rows=>{
+ var out={};(rows||[]).forEach(r=>out[r.item_name.toLowerCase()]=1);
+ document.querySelectorAll('h3,h4').forEach(el=>{
+  if(out[el.innerText.trim().toLowerCase()]){
+   var card=el.closest('article,li,div'); if(card){card.style.opacity='.55';card.style.pointerEvents='none';
+   var b=document.createElement('div');b.innerText='OUT OF STOCK';b.style.cssText='background:#b42318;color:#fff;font-weight:800;padding:6px 10px;border-radius:10px;display:inline-block;margin-top:6px';el.after(b);}
+  }
+ });
+}).catch(()=>{});
+</script>
 </body>
 </html>
