@@ -1,13 +1,13 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tozzle Bite Admin</title>
 <style>body{font-family:Arial;background:#fff7e8;margin:0;padding:20px;color:#331b12}input,button{width:100%;padding:14px;margin:8px 0;border-radius:12px;border:1px solid #ddd;font-size:16px}button{background:#b42318;color:#fff;font-weight:800;border:0}.card{background:#fff;padding:18px;border-radius:18px;max-width:520px;margin:auto}</style></head><body><div class="card">
 <h2>Tozzle Bite Admin</h2><p>Owner login chesi item out of stock pettachu.</p>
-<div id="login"><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password"><button onclick="login()">Login</button></div>
+<div id="login"><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password"><button onclick="doLogin()">Login</button></div>
 <div id="panel" style="display:none"><input id="item" placeholder="Item name exact ga"><button onclick="setStock(true)">Out of Stock</button><button onclick="setStock(false)" style="background:#128c4a">Back in Stock</button></div>
 <p id="msg"></p></div><script>
 let token='';
-async function login(){
+async function doLogin(){
  let r=await fetch('https://amfmljquvxtlcrotfnq.supabase.co/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:'sb_publishable_Wv4MXep9btyZc0qAJJmbDw_QXufOr7w','Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById("email").value,password:document.getElementById("pass").value})});
- let d=await r.json(); if(!r.ok){document.getElementById("msg").innerText='Login fail';return} token=d.access_token;loginBox();document.getElementById("msg").innerText='Login success';
+ let d=await r.json().catch(()=>({})); document.getElementById('msg').innerText='Checking...'; if(!r.ok){document.getElementById("msg").innerText='Login fail';return} token=d.access_token;loginBox();document.getElementById("msg").innerText='Login success';
 }
 function loginBox(){document.getElementById('login').style.display='none';document.getElementById("panel").style.display='block'}
 async function setStock(v){
