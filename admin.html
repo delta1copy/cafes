@@ -6,13 +6,13 @@
 <p id="msg"></p></div><script>
 let token='';
 async function login(){
- let r=await fetch('https://amfmljquvxtlcrotfnq.supabase.co/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:'sb_publishable_Wv4MXep9btyZc0qAJJmbDw_QXufOr7w','Content-Type':'application/json'},body:JSON.stringify({email:email.value,password:pass.value})});
- let d=await r.json(); if(!r.ok){msg.innerText='Login fail';return} token=d.access_token;loginBox();msg.innerText='Login success';
+ let r=await fetch('https://amfmljquvxtlcrotfnq.supabase.co/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:'sb_publishable_Wv4MXep9btyZc0qAJJmbDw_QXufOr7w','Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById("email").value,password:document.getElementById("pass").value})});
+ let d=await r.json(); if(!r.ok){document.getElementById("msg").innerText='Login fail';return} token=d.access_token;loginBox();document.getElementById("msg").innerText='Login success';
 }
-function loginBox(){document.getElementById('login').style.display='none';panel.style.display='block'}
+function loginBox(){document.getElementById('login').style.display='none';document.getElementById("panel").style.display='block'}
 async function setStock(v){
- let name=item.value.trim(); if(!name)return;
+ let name=document.getElementById("item").value.trim(); if(!name)return;
  let r=await fetch('https://amfmljquvxtlcrotfnq.supabase.co/rest/v1/menu_status',{method:'POST',headers:{apikey:'sb_publishable_Wv4MXep9btyZc0qAJJmbDw_QXufOr7w',Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({cafe_slug:'tozzle-bite',item_name:name,out_of_stock:v})});
- msg.innerText=r.ok?(v?'Out of stock set ayyindi':'Back in stock ayyindi'):'Fail ayyindi, item name check chey';
+ document.getElementById("msg").innerText=r.ok?(v?'Out of stock set ayyindi':'Back in stock ayyindi'):'Fail ayyindi, item name check chey';
 }
 </script></body></html>
